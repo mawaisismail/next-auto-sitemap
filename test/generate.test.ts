@@ -24,6 +24,25 @@ const editJson = (file: string, fn: (j: any) => void) => {
 }
 
 describe('discoverRoutes (Next.js 16.5 App Router build)', () => {
+  it('leaves out intercepting routes and parallel route slots', () => {
+    const cwd = project((next) => {
+      editJson(join(next, 'app-path-routes-manifest.json'), (m) => {
+        m['/@modal/(.)login/page'] = '/(.)login'
+        m['/@modal/(.)photos/[id]/page'] = '/(.)photos/[id]'
+        m['/feed/@modal/(..)(..)share/page'] = '/feed/(..)(..)share'
+        m['/@modal/(...)settings/page'] = '/(...)settings'
+        m['/@analytics/views/page'] = '/@analytics/views'
+      })
+      editJson(join(next, 'prerender-manifest.json'), (m) => {
+        m.routes['/(.)login'] = { srcRoute: '/(.)login' }
+        m.routes['/(.)photos/1'] = { srcRoute: '/(.)photos/[id]' }
+      })
+    })
+    const info = discoverRoutes(join(cwd, '.next'))
+    expect(info.paths.filter((p) => p.includes('(') || p.includes('@'))).toEqual([])
+    expect(info.skippedDynamic).not.toContain('/(.)photos/[id]')
+  })
+
   it('finds static pages, route groups, generateStaticParams output and on-demand pages', () => {
     const info = discoverRoutes(join(FIXTURE))
     expect(info.paths).toEqual([

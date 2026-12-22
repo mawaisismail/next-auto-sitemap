@@ -1,0 +1,7 @@
+/
+/cart
+/dashboard
+/dashboard/views
+/login
+/photos/1
+/photos/2

@@ -37,6 +37,15 @@ export function isMetadataRoute(path: string): boolean {
   return META_FILES.some((re) => re.test(path)) || META_SEGMENT.test(path)
 }
 
+// Intercepting routes, (.)photo, (..)photo, (..)(..)photo, (...)photo, only render inside another page,
+// and parallel route slots (@modal) are never part of a URL. Next.js lists both in its manifests.
+const INTERCEPT_SEGMENT = /(^|\/)\(\.{1,3}\)/
+const SLOT_SEGMENT = /(^|\/)@[^/]+/
+
+export function isInterceptOrSlot(path: string): boolean {
+  return INTERCEPT_SEGMENT.test(path) || SLOT_SEGMENT.test(path)
+}
+
 export function isDynamic(path: string): boolean {
   return /\[[^\]]+\]/.test(path)
 }
@@ -104,7 +113,7 @@ export function discoverRoutes(sourceDir: string): NextBuildInfo {
     pageTemplates.add(stripLocale(route))
   }
   for (const route of [...pageTemplates]) {
-    if (INTERNAL_PAGES.has(route) || isMetadataRoute(route) || handlerPaths.has(route)) {
+    if (INTERNAL_PAGES.has(route) || isMetadataRoute(route) || isInterceptOrSlot(route) || handlerPaths.has(route)) {
       pageTemplates.delete(route)
     }
   }
@@ -116,7 +125,7 @@ export function discoverRoutes(sourceDir: string): NextBuildInfo {
   for (const [path, info] of Object.entries(prerender.routes)) {
     const src = info.srcRoute ? stripLocale(info.srcRoute) : stripLocale(path)
     if (!pageTemplates.has(src)) continue
-    if (isMetadataRoute(path)) continue
+    if (isMetadataRoute(path) || isInterceptOrSlot(path)) continue
     // The default locale is served without its prefix: /en/about -> /about
     const publicPath =
       defaultLocale && (path === `/${defaultLocale}` || path.startsWith(`/${defaultLocale}/`))

@@ -35,3 +35,19 @@ jobs:
       - run: npm ci --legacy-peer-deps
       - run: npm run build
       - run: bash scripts/e2e.sh ${{ matrix.next }}
+
+  e2e-routing:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        next: ['15', '16']
+        app: [edge-app, i18n-app]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: npm ci --legacy-peer-deps
+      - run: npm run build
+      - run: bash scripts/e2e-routing.sh ${{ matrix.next }} ${{ matrix.app }}

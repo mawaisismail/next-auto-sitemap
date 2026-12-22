@@ -1,0 +1,15 @@
+/
+/about
+/blog/hello
+/blog/world
+/contact
+/de
+/de/about
+/de/blog/hello
+/de/blog/world
+/de/contact
+/fr
+/fr/about
+/fr/blog/hello
+/fr/blog/world
+/fr/contact
