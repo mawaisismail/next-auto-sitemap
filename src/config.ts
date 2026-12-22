@@ -85,6 +85,7 @@ export function resolveConfig(config: SitemapConfig, env: NodeJS.ProcessEnv = pr
     generateRobotsTxt: config.generateRobotsTxt ?? false,
     robotsTxtOptions: config.robotsTxtOptions ?? {},
     exclude: config.exclude ?? [],
+    respectNoindex: config.respectNoindex ?? true,
     outDir: config.outDir ?? 'public',
     sourceDir: config.sourceDir ?? '.next',
     trailingSlash: config.trailingSlash,

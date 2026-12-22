@@ -125,6 +125,12 @@ export interface SitemapConfig {
   /** Write robots.txt. Default false. */
   generateRobotsTxt?: boolean
   robotsTxtOptions?: RobotsTxtOptions
+  /**
+   * Leave out pages whose prerendered HTML has a robots noindex meta tag, e.g. from
+   * `metadata.robots: { index: false }`. Pages rendered on demand have no HTML at build time,
+   * so list those in exclude. Default true.
+   */
+  respectNoindex?: boolean
   /** Paths to leave out. `*` matches anything, e.g. '/admin/*'. Functions get the path. */
   exclude?: Array<string | ((path: string) => boolean)>
   /** Where to write the files. Default 'public'. More folders are added automatically (see docs). */
@@ -161,6 +167,7 @@ export interface ResolvedConfig extends Required<
     | 'outDir'
     | 'sourceDir'
     | 'autoOutDirs'
+    | 'respectNoindex'
   >
 > {
   additionalSitemaps: string[]

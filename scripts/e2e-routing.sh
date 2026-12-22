@@ -38,7 +38,7 @@ for BASE in "" "/base"; do
     for _ in $(seq 1 60); do grep -q "Ready" start.log && break; sleep 1; done
     while read -r URL; do
       LOCAL="http://localhost:$PORT${URL#$SITE}"
-      CODE="$(curl -s -o /dev/null -w '%{http_code}' "$LOCAL")"
+      CODE="$(curl -s -o /dev/null -w '%{http_code}' "$LOCAL" || true)"
       if [ "$CODE" != "200" ]; then
         echo "✗ $LABEL: $URL answered $CODE $(curl -s -o /dev/null -w '%{redirect_url}' "$LOCAL")"
         FAILED=1

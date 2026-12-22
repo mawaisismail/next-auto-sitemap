@@ -20,6 +20,8 @@ export interface GenerateResult {
   files: Record<string, string>
   outDirs: string[]
   warnings: string[]
+  /** Pages left out because their HTML says noindex. */
+  skippedNoindex: string[]
   build: NextBuildInfo
 }
 
@@ -123,8 +125,14 @@ export async function generateSitemap(config: ResolvedConfig, options: GenerateO
   const assetUrl = (loc: string) =>
     /^https?:\/\//.test(loc) ? loc : `${config.siteUrl}${build.basePath}${loc.startsWith('/') ? loc : `/${loc}`}`
 
+  const sourceDir = resolve(cwd, config.sourceDir)
+  const skippedNoindex: string[] = []
   for (const path of build.paths) {
     if (isExcluded(path, config.exclude)) continue
+    if (config.respectNoindex && loadPageMeta(sourceDir, path, build.i18n?.defaultLocale).noindex) {
+      skippedNoindex.push(path)
+      continue
+    }
     const entry = config.transform ? await config.transform(config, path) : makeDefault(path)
     if (entry) push(entry)
   }
@@ -179,7 +187,6 @@ export async function generateSitemap(config: ResolvedConfig, options: GenerateO
     if (build.appServes.llms) {
       warnings.push(`Skipped ${fileName} because your app already serves one (app/llms.txt).`)
     } else {
-      const sourceDir = resolve(cwd, config.sourceDir)
       const pages: LlmsPage[] = []
       entries.forEach((entry, i) => {
         const path = pagePaths[i]
@@ -198,5 +205,5 @@ export async function generateSitemap(config: ResolvedConfig, options: GenerateO
     }
   }
 
-  return { entries, files, outDirs, warnings, build }
+  return { entries, files, outDirs, warnings, skippedNoindex, build }
 }

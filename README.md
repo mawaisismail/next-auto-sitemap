@@ -170,6 +170,7 @@ export default defineConfig({
 | `priority` | `0.7` | Default for every URL. |
 | `autoLastmod` | `true` | Set `lastmod` to the build time. |
 | `exclude` | `[]` | Paths to leave out. `*` matches anything. Functions get the path. |
+| `respectNoindex` | `true` | Leave out prerendered pages whose HTML has a robots `noindex` meta tag, e.g. from `metadata.robots: { index: false }`. Pages rendered on demand (cookies, headers, auth) have no HTML at build time, so add those to `exclude`. |
 | `additionalPaths` | | `(config) => Array<string \| entry>` for URLs the build can't see. |
 | `transform` | | `(config, path) => entry \| null` to change or drop an entry. |
 | `additionalSitemaps` | `[]` | Sitemaps you serve yourself, e.g. `['/server-sitemap.xml']`. Added to the index (or `robots.txt`). |

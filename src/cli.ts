@@ -55,6 +55,9 @@ async function main() {
   const result = await generateSitemap(config, { cwd, dryRun: values['dry-run'] })
 
   for (const warning of result.warnings) console.warn(`⚠ ${warning}`)
+  if (result.skippedNoindex.length && !values.quiet) {
+    console.log(`Left out ${result.skippedNoindex.length} noindex page(s): ${result.skippedNoindex.join(', ')}`)
+  }
 
   if (values['dry-run']) {
     for (const entry of result.entries) console.log(entry.loc)

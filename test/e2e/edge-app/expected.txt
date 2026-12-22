@@ -2,6 +2,7 @@
 /cart
 /dashboard
 /dashboard/views
+/drafts/two
 /login
 /photos/1
 /photos/2

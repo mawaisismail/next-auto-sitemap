@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { findConfigFile, loadConfigFile, resolveConfig } from '../src/config.js'
 import { generateSitemap } from '../src/generate.js'
-import { readPageMeta } from '../src/llms.js'
+import { hasNoindexMeta, readPageMeta } from '../src/llms.js'
 import { chunk, sitemapIndexResponse, sitemapResponse, toSitemapXml } from '../src/server.js'
 import { buildUrlset } from '../src/xml.js'
 
@@ -131,6 +131,31 @@ describe('llms.txt', () => {
       title: 'A & B',
       description: "It's fine",
     })
+  })
+})
+
+describe('noindex pages', () => {
+  it('reads robots and googlebot noindex meta tags', () => {
+    expect(hasNoindexMeta('<meta name="robots" content="noindex, follow"/>')).toBe(true)
+    expect(hasNoindexMeta('<meta name="robots" content="none"/>')).toBe(true)
+    expect(hasNoindexMeta("<meta content='NOINDEX' name='googlebot'>")).toBe(true)
+    expect(hasNoindexMeta('<meta name="robots" content="index, follow"/>')).toBe(false)
+    expect(hasNoindexMeta('<meta name="description" content="noindex in a description"/>')).toBe(false)
+    expect(hasNoindexMeta('<meta name="robots" content="noimageindex"/>')).toBe(false)
+  })
+
+  it('leaves out prerendered pages that say noindex, unless respectNoindex is false', async () => {
+    const cwd = project()
+    const path = join(cwd, '.next/server/app/about.html')
+    mkdirSync(join(path, '..'), { recursive: true })
+    writeFileSync(path, '<html><head><title>About</title><meta name="robots" content="noindex"/></head><body></body></html>')
+
+    const res = await generateSitemap(resolveConfig({ siteUrl: 'https://x.com' }), { cwd, dryRun: true, env: {} })
+    expect(res.entries.map((e) => e.loc)).not.toContain('https://x.com/about')
+    expect(res.skippedNoindex).toEqual(['/about'])
+
+    const kept = await generateSitemap(resolveConfig({ siteUrl: 'https://x.com', respectNoindex: false }), { cwd, dryRun: true, env: {} })
+    expect(kept.entries.map((e) => e.loc)).toContain('https://x.com/about')
   })
 })
 

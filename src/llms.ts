@@ -6,6 +6,18 @@ import type { LlmsTxtOptions } from './types.js'
 export interface PageMeta {
   title?: string
   description?: string
+  /** The page has a robots or googlebot meta tag with noindex (or none). */
+  noindex?: boolean
+}
+
+/** True when the HTML has <meta name="robots|googlebot" content="...noindex..."> (or "none"). */
+export function hasNoindexMeta(html: string): boolean {
+  for (const meta of html.match(/<meta\b[^>]*>/gi) ?? []) {
+    if (!/\bname\s*=\s*["']?(robots|googlebot)["']?/i.test(meta)) continue
+    const content = meta.match(/\bcontent\s*=\s*"([^"]*)"/i)?.[1] ?? meta.match(/\bcontent\s*=\s*'([^']*)'/i)?.[1] ?? ''
+    if (content.split(',').some((d) => ['noindex', 'none'].includes(d.trim().toLowerCase()))) return true
+  }
+  return false
 }
 
 const ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", '#39': "'", nbsp: ' ' }
@@ -36,6 +48,7 @@ export function readPageMeta(html: string): PageMeta {
   return {
     title: title ? decode(title) || undefined : undefined,
     description: description ? decode(description) || undefined : undefined,
+    noindex: hasNoindexMeta(html) || undefined,
   }
 }
 

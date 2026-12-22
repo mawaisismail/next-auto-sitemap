@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Prerendered pages with a robots `noindex` meta tag (for example `metadata.robots: { index: false }`, or `<meta name="robots" content="noindex">` in the Pages Router) are left out of the sitemap and llms.txt. Turn it off with `respectNoindex: false`. Pages rendered on demand have no HTML at build time, so keep listing those in `exclude`.
+- The routing e2e test now reports a URL that can't be reached instead of stopping.
+
 ## 0.3.1
 
 - Fix: intercepting routes (`(.)photo`, `(..)photo`, `(...)photo`) and parallel route slots (`@modal`) no longer show up as sitemap URLs.
