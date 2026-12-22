@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Contributing guide, issue and pull request templates, and a PR check for Conventional Commit titles and DCO sign-off.
+
 ## 0.3.0
 
 - `next-auto-sitemap/server`: `sitemapResponse`, `sitemapIndexResponse`, `toSitemapXml`, `toSitemapIndexXml` and `chunk` for sitemaps served from route handlers (CMS, database and user content). Replaces next-sitemap's `getServerSideSitemap`. Runs on the Edge runtime too.

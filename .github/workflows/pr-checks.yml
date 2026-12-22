@@ -1,0 +1,43 @@
+name: PR checks
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  title:
+    name: Conventional title
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check the pull request title
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          if printf '%s' "$TITLE" | grep -Eq '^(feat|fix|docs|test|refactor|perf|build|ci|chore|revert)(\([a-z0-9-]+\))?!?: .+'; then
+            echo "Title OK: $TITLE"
+          else
+            echo "::error::The title must follow Conventional Commits, e.g. 'feat: add check command' or 'fix(check): respect basePath'. See CONTRIBUTING.md."
+            exit 1
+          fi
+
+  dco:
+    name: DCO sign-off
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check that every commit is signed off
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          missing=$(gh api "repos/$REPO/pulls/$PR/commits?per_page=100" \
+            --jq '.[] | select(.commit.message | test("(^|\n)Signed-off-by: [^\n]+ <[^\n]+>") | not) | .sha[0:7]')
+          if [ -n "$missing" ]; then
+            echo "::error::These commits have no Signed-off-by line: $(echo $missing). Run 'git rebase --signoff main' and 'git push --force-with-lease'. See CONTRIBUTING.md."
+            exit 1
+          fi
+          echo "Every commit is signed off."

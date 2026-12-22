@@ -273,7 +273,7 @@ Its last npm release is 4.2.3, from September 2023. `next-auto-sitemap` reads th
 
 ## Contributing
 
-Issues and pull requests are welcome. `npm test` runs the unit tests against real Next.js build manifests, and `npm run e2e` builds a real Next.js app and checks the URLs.
+Issues and pull requests are welcome, see [CONTRIBUTING.md](./CONTRIBUTING.md). `npm test` runs the unit tests against real Next.js build manifests, and `npm run e2e` builds a real Next.js app and checks the URLs. Pull requests are squash merged, titles follow Conventional Commits, and commits need a DCO sign-off (`git commit -s`).
 
 ## License
 

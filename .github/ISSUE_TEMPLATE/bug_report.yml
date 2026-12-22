@@ -1,0 +1,44 @@
+name: Bug report
+description: Something in the generated sitemap, robots.txt or llms.txt is wrong
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you expect, and what did you get instead? Paste the relevant part of the output.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: How can we reproduce it?
+      description: A link to a minimal repository is best. Otherwise, the steps and your config file.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: next-auto-sitemap version
+      placeholder: "0.3.0"
+    validations:
+      required: true
+  - type: input
+    id: next
+    attributes:
+      label: Next.js version
+      placeholder: "16.5.3"
+    validations:
+      required: true
+  - type: dropdown
+    id: router
+    attributes:
+      label: Router
+      options: [App Router, Pages Router, Both]
+    validations:
+      required: true
+  - type: textarea
+    id: setup
+    attributes:
+      label: Setup
+      description: Relevant next.config options (basePath, i18n, output, trailingSlash), Node.js version and where you deploy (Vercel, Docker, static export...).
