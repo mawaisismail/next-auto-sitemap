@@ -1,6 +1,6 @@
 {
   "name": "next-auto-sitemap",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Sitemap, robots.txt and llms.txt for Next.js 15 and 16, generated from your build output. Finds every App Router and Pages Router page, including generateStaticParams. Server sitemaps for CMS content, image/video/news sitemaps. A maintained, drop-in alternative to next-sitemap.",
   "keywords": [
     "next",

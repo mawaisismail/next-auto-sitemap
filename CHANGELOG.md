@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.1
 
 - Fix: intercepting routes (`(.)photo`, `(..)photo`, `(...)photo`) and parallel route slots (`@modal`) no longer show up as sitemap URLs.
 - New routing e2e test on real Next.js 15 and 16 builds: parallel and intercepting routes, `basePath`, `trailingSlash` and i18n locales, checking that every `<loc>` answers 200 with no redirect.
