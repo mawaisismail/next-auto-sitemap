@@ -12,6 +12,11 @@ export interface NextBuildInfo {
   appServes: { sitemap: boolean; robots: boolean; llms: boolean }
   /** Dynamic page templates that had no prerendered paths, e.g. /users/[id]. */
   skippedDynamic: string[]
+  /**
+   * Sitemaps the app serves from sitemap.ts files other than the root /sitemap.xml:
+   * nested ones (/blog/sitemap.xml) and generateSitemaps output (/sitemap/0.xml). Without basePath.
+   */
+  appSitemaps: string[]
 }
 
 const META_FILES = [
@@ -150,6 +155,17 @@ export function discoverRoutes(sourceDir: string): NextBuildInfo {
 
   const skippedDynamic = [...pageTemplates].filter((t) => isDynamic(t) && !coveredTemplates.has(t)).sort()
 
+  // sitemap.ts files: app/blog/sitemap.ts serves /blog/sitemap.xml, and with generateSitemaps
+  // app/sitemap.ts serves /sitemap/[id].xml (listed in the prerender manifest when prerendered).
+  // The root /sitemap.xml is left out: it is the file this package writes (see appServes.sitemap).
+  const appSitemaps = new Set<string>()
+  for (const route of handlerPaths) {
+    if (/(^|\/)sitemap\.xml$/.test(route) && route !== '/sitemap.xml' && !isDynamic(route)) appSitemaps.add(route)
+  }
+  for (const [path, info] of Object.entries(prerender.routes)) {
+    if (info.srcRoute && /(^|\/)sitemap\/\[__metadata_id__\]$/.test(info.srcRoute)) appSitemaps.add(path)
+  }
+
   return {
     paths: [...paths].sort(),
     basePath: routesManifest.basePath ?? serverConfig.basePath ?? '',
@@ -164,5 +180,6 @@ export function discoverRoutes(sourceDir: string): NextBuildInfo {
         Object.keys(prerender.routes).some((p) => p === '/llms.txt'),
     },
     skippedDynamic,
+    appSitemaps: [...appSitemaps].sort(),
   }
 }

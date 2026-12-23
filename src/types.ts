@@ -110,6 +110,11 @@ export interface SitemapConfig {
   sitemapSize?: number
   /** Write sitemap.xml as an index that points to sitemap-0.xml, sitemap-1.xml... Default true. */
   generateIndexSitemap?: boolean
+  /**
+   * List the sitemaps your app serves from sitemap.ts files (nested ones like app/blog/sitemap.ts,
+   * and generateSitemaps output like /sitemap/0.xml) in the sitemap index. Default true.
+   */
+  includeAppSitemaps?: boolean
   /** Base name of the sitemap files. Default 'sitemap'. */
   sitemapBaseFileName?: string
   /**
@@ -168,6 +173,7 @@ export interface ResolvedConfig extends Required<
     | 'sourceDir'
     | 'autoOutDirs'
     | 'respectNoindex'
+    | 'includeAppSitemaps'
   >
 > {
   additionalSitemaps: string[]

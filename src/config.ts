@@ -81,6 +81,7 @@ export function resolveConfig(config: SitemapConfig, env: NodeJS.ProcessEnv = pr
     autoLastmod: config.autoLastmod ?? true,
     sitemapSize: Math.min(config.sitemapSize ?? 5000, 50000),
     generateIndexSitemap: config.generateIndexSitemap ?? true,
+    includeAppSitemaps: config.includeAppSitemaps ?? true,
     sitemapBaseFileName: config.sitemapBaseFileName ?? 'sitemap',
     generateRobotsTxt: config.generateRobotsTxt ?? false,
     robotsTxtOptions: config.robotsTxtOptions ?? {},

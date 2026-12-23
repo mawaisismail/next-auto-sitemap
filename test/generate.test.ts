@@ -178,6 +178,39 @@ describe('generateSitemap', () => {
     expect(existsSync(join(cwd, '.vercel/build-output/static/docs/sitemap.xml'))).toBe(true)
   })
 
+  it('lists sitemaps served by sitemap.ts files (generateSitemaps, nested) in the index', async () => {
+    const withAppSitemaps = () =>
+      project((next) => {
+        editJson(join(next, 'app-path-routes-manifest.json'), (m) => {
+          m['/sitemap/[__metadata_id__]/route'] = '/sitemap/[__metadata_id__]'
+          m['/blog/sitemap.xml/route'] = '/blog/sitemap.xml'
+          m['/[lang]/sitemap.xml/route'] = '/[lang]/sitemap.xml'
+        })
+        editJson(join(next, 'routes-manifest.json'), (j) => (j.basePath = '/docs-site'))
+        editJson(join(next, 'prerender-manifest.json'), (m) => {
+          m.routes['/sitemap/0.xml'] = { srcRoute: '/sitemap/[__metadata_id__]' }
+          m.routes['/sitemap/1.xml'] = { srcRoute: '/sitemap/[__metadata_id__]' }
+        })
+      })
+    const build = discoverRoutes(join(withAppSitemaps(), '.next'))
+    expect(build.appSitemaps).toEqual(['/blog/sitemap.xml', '/sitemap/0.xml', '/sitemap/1.xml'])
+    expect(build.appServes.sitemap).toBe(false)
+
+    const res = await generateSitemap(config(), { cwd: withAppSitemaps(), dryRun: true, env: {} })
+    const index = res.files['sitemap.xml']
+    expect(index).toContain('<loc>https://example.com/docs-site/sitemap/0.xml</loc>')
+    expect(index).toContain('<loc>https://example.com/docs-site/sitemap/1.xml</loc>')
+    expect(index).toContain('<loc>https://example.com/docs-site/blog/sitemap.xml</loc>')
+    expect(res.entries.map((e) => e.loc).join()).not.toContain('sitemap')
+
+    const off = await generateSitemap(config({ includeAppSitemaps: false }), {
+      cwd: withAppSitemaps(),
+      dryRun: true,
+      env: {},
+    })
+    expect(off.files['sitemap.xml']).not.toContain('/sitemap/0.xml')
+  })
+
   it('adds hreflang alternates', async () => {
     const cwd = project()
     const res = await generateSitemap(

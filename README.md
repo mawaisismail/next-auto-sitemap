@@ -177,6 +177,7 @@ export default defineConfig({
 | `llmsTxt` | `false` | Write `llms.txt`. `true` or [options](#llmstxt-for-ai-assistants). |
 | `sitemapSize` | `5000` | URLs per file before splitting (max 50,000). |
 | `generateIndexSitemap` | `true` | `sitemap.xml` is an index pointing to `sitemap-0.xml`, `sitemap-1.xml`... |
+| `includeAppSitemaps` | `true` | Also list the sitemaps your `sitemap.ts` files serve in the index: `generateSitemaps` output (`/sitemap/0.xml`...) and nested ones (`/blog/sitemap.xml`) |
 | `sitemapBaseFileName` | `'sitemap'` | |
 | `generateRobotsTxt` | `false` | Skipped, with a warning, if your app has `app/robots.ts`. |
 | `robotsTxtOptions` | | `policies`, `additionalSitemaps`, `includeNonIndexSitemaps`, `transformRobotsTxt`. |

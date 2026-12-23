@@ -148,7 +148,9 @@ export async function generateSitemap(config: ResolvedConfig, options: GenerateO
   const base = config.sitemapBaseFileName
   const publicUrl = (file: string) => `${config.siteUrl}${build.basePath}/${file}`
   const sitemapUrls: string[] = []
-  const extraSitemaps = config.additionalSitemaps.map(assetUrl)
+  const extraSitemaps = [
+    ...new Set([...config.additionalSitemaps, ...(config.includeAppSitemaps ? build.appSitemaps : [])].map(assetUrl)),
+  ]
 
   if (config.generateIndexSitemap) {
     const chunks: SitemapEntry[][] = []
