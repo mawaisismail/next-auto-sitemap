@@ -54,6 +54,7 @@ Exports of `next-auto-sitemap/server`: sitemapResponse(entries, { siteUrl?, head
 - Warns about dynamic routes with no prerendered pages; add them with `additionalPaths` or a server sitemap
 - Also writes to out/ (output: 'export') and every Vercel Build Output API v3 folder (.vercel/output, .vercel/build-output, .next/output, /vercel/output), so it works on Vercel with Next.js 16
 - CLI: `next-auto-sitemap [--config file] [--site-url url] [--dry-run] [--quiet]`, `next-auto-sitemap init [--site-url url]`
+- Verify after deploy: `next-auto-sitemap check [--sitemap file|url] [--base-url http://localhost:3000] [--concurrency 8]` requests every sitemap URL (following the index and additionalSitemaps) and exits 1 on non-200s, redirects or noindex pages. Good as a CI step after `next start`
 - Programmatic: `import { generateSitemap, resolveConfig } from 'next-auto-sitemap'`
 - No runtime dependencies, Node 18.18+, ESM
 

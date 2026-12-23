@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.5.0
 
 - New `next-auto-sitemap check` command: checks every sitemap URL (including `additionalSitemaps` and `basePath` builds) returns HTTP 200 without redirects or `noindex`.
 
