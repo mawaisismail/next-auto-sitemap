@@ -1,11 +1,8 @@
 # Changelog
 
-## Unreleased
-
-- The sitemap index now also lists the sitemaps your app serves from `sitemap.ts` files: `generateSitemaps` output (`/sitemap/0.xml`, `/sitemap/1.xml`...) and nested ones like `app/blog/sitemap.ts`. Next.js doesn't make an index for these itself. Turn it off with `includeAppSitemaps: false`.
-
 ## 0.5.0
 
+- The sitemap index now also lists the sitemaps your app serves from `sitemap.ts` files: `generateSitemaps` output (`/sitemap/0.xml`, `/sitemap/1.xml`...) and nested ones like `app/blog/sitemap.ts`. Next.js doesn't make an index for these itself. Turn it off with `includeAppSitemaps: false`.
 - New `next-auto-sitemap check` command: checks every sitemap URL (including `additionalSitemaps` and `basePath` builds) returns HTTP 200 without redirects or `noindex`.
 
 ## 0.4.0
