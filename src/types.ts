@@ -104,8 +104,8 @@ export interface SitemapConfig {
   changefreq?: Changefreq
   /** Default priority for every URL. Default 0.7. */
   priority?: number
-  /** Set lastmod to the build time. Default true. */
-  autoLastmod?: boolean
+  /** Set lastmod to the build time (`true`), the file's last git commit (`'git'`), or omit (`false`). Default true. */
+  autoLastmod?: boolean | 'git'
   /** Max URLs per sitemap file before splitting. Default 5000 (the protocol allows 50000). */
   sitemapSize?: number
   /** Write sitemap.xml as an index that points to sitemap-0.xml, sitemap-1.xml... Default true. */

@@ -1,6 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { discoverRoutes, type NextBuildInfo } from './discover.js'
+import { createGitLastmodResolver } from './gitLastmod.js'
 import { buildLlmsTxt, loadPageMeta, type LlmsPage } from './llms.js'
 import { isExcluded } from './match.js'
 import { buildRobotsTxt } from './robots.js'
@@ -84,7 +85,12 @@ export async function generateSitemap(config: ResolvedConfig, options: GenerateO
 
   const build = discoverRoutes(resolve(cwd, config.sourceDir))
   const trailingSlash = config.trailingSlash ?? build.trailingSlash
-  const lastmod = config.autoLastmod ? new Date().toISOString() : undefined
+  const buildTime = new Date().toISOString()
+  const gitLastmod = config.autoLastmod === 'git' ? createGitLastmodResolver(cwd, buildTime) : undefined
+  if (gitLastmod?.shallow) {
+    warnings.push('autoLastmod: "git" ran in a shallow clone; pages missing local history fall back to the build time.')
+  }
+  const lastmod = config.autoLastmod ? buildTime : undefined
 
   if (/^https?:\/\/(localhost|127\.0\.0\.1|0\.0\.0\.0)(:|\/|$)/.test(config.siteUrl)) {
     warnings.push(`siteUrl is ${config.siteUrl}. Search engines can't use local URLs, so set SITE_URL to your real domain for production builds.`)
@@ -99,7 +105,7 @@ export async function generateSitemap(config: ResolvedConfig, options: GenerateO
     loc: path,
     changefreq: config.changefreq,
     priority: config.priority,
-    lastmod,
+    lastmod: gitLastmod ? gitLastmod.get(path) : lastmod,
     alternateRefs: config.alternateRefs.length
       ? config.alternateRefs.map((ref) => ({
           hreflang: ref.hreflang,
