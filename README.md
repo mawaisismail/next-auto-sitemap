@@ -246,6 +246,16 @@ console.log(result.entries.map((e) => e.loc))
 
 Tested against real builds of Next.js 15.5 and 16.5 (App Router, Pages Router and i18n).
 
+### Why `postbuild` instead of a `next.config` wrapper?
+
+None of the Next.js 15/16 config hooks are both bundler-agnostic, late enough, and conflict-free for running the generator:
+
+- **`webpack()` plugins** do not run under Turbopack (the default in Next.js 16) and fire before static page generation writes `prerender-manifest.json`, prerendered HTML, or `out/`.
+- **`compiler.runAfterProductionCompile`** runs for both Webpack and Turbopack, but it executes right after compilation—*before* type checking, static page generation, and manifest/HTML output (`prerender-manifest.json`, `respectNoindex` / `llms.txt` HTML reads, and `output: 'export'`).
+- **Deployment Adapters (`adapterPath` / `onBuildComplete`)** do run after `next build` finishes in Next.js 16, but `adapterPath` is a single slot owned by the hosting platform (for example via `NEXT_ADAPTER_PATH`), so a sitemap wrapper setting it would conflict with deployment adapters—and it isn't available as a stable API on Next.js 15.
+
+Running via `postbuild` avoids all three issues and works identically across Next.js 15 and 16, Webpack and Turbopack, and every hosting provider.
+
 ## Using it with AI coding assistants
 
 The package ships an [`llms.txt`](./llms.txt) with the setup steps and every option, so Claude Code, Cursor, Copilot and other agents can set it up correctly. To ask one, try: *"Add next-auto-sitemap to this Next.js app, with robots.txt, and a server sitemap for the blog posts in the database."*
